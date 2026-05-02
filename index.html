@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1c1c1c);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            padding: 20px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            25% { background-position: 100% 0%; }
+            50% { background-position: 100% 50%; }
+            75% { background-position: 0% 100%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(20px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 
+                0 0 40px rgba(0, 255, 204, 0.2),
+                0 0 80px rgba(0, 255, 204, 0.1),
+                0 20px 60px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 380px;
+            min-width: 320px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            transition: box-shadow 0.5s ease;
+        }
+
+        .container:hover {
+            box-shadow: 
+                0 0 60px rgba(0, 255, 204, 0.3),
+                0 0 120px rgba(0, 255, 204, 0.2),
+                0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            height: 30px;
+        }
+
+        .brand {
+            color: #00ffcc;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .clock {
+            color: #00ffcc;
+            font-size: 1.3rem;
+            text-align: right;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+            font-variant-numeric: tabular-nums;
+            min-width: 80px;
+        }
+
+        .display {
+            width: 100%;
+            height: 70px;
+            min-height: 70px;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            color: #00ffcc;
+            font-size: 2rem;
+            text-align: right;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 204, 0.2);
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            font-weight: 300;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+            scrollbar-width: thin;
+            scrollbar-color: #00ffcc #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .display::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .display::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 2px;
+        }
+
+        .display::-webkit-scrollbar-thumb {
+            background: #00ffcc;
+            border-radius: 2px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+        }
+
+        button {
+            width: 100%;
+            aspect-ratio: 1;
+            min-height: 60px;
+            font-size: 1.3rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            letter-spacing: 1px;
+            backdrop-filter: blur(10px);
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        button:active {
+            transform: scale(0.93);
+        }
+
+        /* Removido o efeito de onda que causava instabilidade */
+        .operator {
+            background: linear-gradient(135deg, #ff9500, #ff6b00);
+            color: white;
+            border-color: rgba(255, 149, 0, 0.3);
+            box-shadow: 0 4px 15px rgba(255, 149, 0, 0.2);
+        }
+
+        .operator:hover {
+            box-shadow: 0 6px 20px rgba(255, 149, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .operator:active {
+            transform: scale(0.93) translateY(0);
+        }
+
+        .equal {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            grid-column: span 2;
+            aspect-ratio: auto;
+            min-height: 60px;
+            border-color: rgba(40, 167, 69, 0.3);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+        .equal:hover {
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .equal:active {
+            transform: scale(0.93) translateY(0);
+        }
+
+        .clear {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border-color: rgba(220, 53, 69, 0.3);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.2);
+            font-weight: bold;
+        }
+
+        .clear:hover {
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .clear:active {
+            transform: scale(0.93) translateY(0);
+        }
+
+        .number {
+            background: linear-gradient(135deg, #333, #2a2a2a);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .number:hover {
+            background: linear-gradient(135deg, #444, #333);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .number:active {
+            transform: scale(0.93) translateY(0);
+        }
+
+        .history {
+            color: rgba(0, 255, 204, 0.6);
+            font-size: 0.85rem;
+            text-align: right;
+            margin-top: 12px;
+            min-height: 22px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            height: 22px;
+            line-height: 22px;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        /* Prevenir ajustes de texto em mobile */
+        html {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand">CALC PRO</div>
+            <div class="clock" id="clock">11:11:20</div>
+        </div>
+        
+        <div class="display" id="display">0</div>
+        
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendValue('/')">÷</button>
+            <button class="operator" onclick="appendValue('*')">×</button>
+            <button class="operator" onclick="appendValue('-')">−</button>
+            
+            <button class="number" onclick="appendValue('7')">7</button>
+            <button class="number" onclick="appendValue('8')">8</button>
+            <button class="number" onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendValue('+')">+</button>
+            
+            <button class="number" onclick="appendValue('4')">4</button>
+            <button class="number" onclick="appendValue('5')">5</button>
+            <button class="number" onclick="appendValue('6')">6</button>
+            <button class="clear" onclick="deleteLast()">⌫</button>
+            
+            <button class="number" onclick="appendValue('1')">1</button>
+            <button class="number" onclick="appendValue('2')">2</button>
+            <button class="number" onclick="appendValue('3')">3</button>
+            <button class="number" onclick="appendValue('0')">0</button>
+            
+            <button class="number" onclick="appendValue('.')">.</button>
+            <button class="number" onclick="appendValue('00')">00</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+        
+        <div class="history" id="history">Pronto para calcular</div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const history = document.getElementById('history');
+        let lastExpression = '';
+
+        function appendValue(value) {
+            const current = display.innerText;
+            
+            if (current === '0' && value !== '.') {
+                display.innerText = value;
+            } else if (current === 'Erro') {
+                display.innerText = value;
+            } else {
+                // Evitar múltiplos pontos decimais no mesmo número
+                if (value === '.') {
+                    const parts = current.split(/[\+\-\*\/]/);
+                    const lastPart = parts[parts.length - 1];
+                    if (lastPart.includes('.')) {
+                        return;
+                    }
+                }
+                
+                // Evitar múltiplos operadores consecutivos
+                const lastChar = current.slice(-1);
+                if (['+', '-', '*', '/'].includes(value) && ['+', '-', '*', '/'].includes(lastChar)) {
+                    display.innerText = current.slice(0, -1) + value;
+                    return;
+                }
+                
+                if (current.length < 15) {
+                    display.innerText = current + value;
+                }
+            }
+            
+            updateHistory();
+        }
+
+        function clearDisplay() {
+            display.innerText = '0';
+            lastExpression = '';
+            history.innerText = 'Pronto para calcular';
+            
+            // Efeito de shake
+            display.classList.add('shake');
+            setTimeout(() => {
+                display.classList.remove('shake');
+            }, 400);
+        }
+
+        function deleteLast() {
+            const current = display.innerText;
+            if (current.length > 1) {
+                display.innerText = current.slice(0, -1);
+            } else {
+                display.innerText = '0';
+            }
+            updateHistory();
+        }
+
+        function calculate() {
+            try {
+                const expression = display.innerText;
+                
+                if (!expression || expression === '0') {
+                    return;
+                }
+                
+                const cleanExpression = expression
+                    .replace(/×/g, '*')
+                    .replace(/÷/g, '/')
+                    .replace(/−/g, '-');
+                
+                const result = eval(cleanExpression);
+                
+                if (result === undefined || result === null || !isFinite(result)) {
+                    throw new Error('Inválido');
+                }
+                
+                let formattedResult;
+                if (Number.isInteger(result)) {
+                    formattedResult = result.toString();
+                } else {
+                    formattedResult = parseFloat(result.toFixed(8)).toString();
+                }
+                
+                lastExpression = expression;
+                history.innerText = `${expression} = ${formattedResult}`;
+                
+                display.innerText = formattedResult;
+                
+            } catch (error) {
+                display.innerText = 'Erro';
+                history.innerText = 'Operação inválida';
+                
+                setTimeout(() => {
+                    if (display.innerText === 'Erro') {
+                        display.innerText = '0';
+                        history.innerText = 'Pronto para calcular';
+                    }
+                }, 1500);
+            }
+        }
+
+        function updateHistory() {
+            if (lastExpression && display.innerText !== '0') {
+                history.innerText = 'Editando...';
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('clock').innerText = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // Suporte a teclado
+        document.addEventListener('keydown', (e) => {
+            // Prevenir comportamento padrão apenas para teclas específicas
+            if (e.key === '/') {
+                e.preventDefault();
+            }
+            
+            const key = e.key;
+            
+            if (key >= '0' && key <= '9') {
+                appendValue(key);
+            } else if (key === '.') {
+                appendValue('.');
+            } else if (key === '+') {
+                appendValue('+');
+            } else if (key === '-') {
+                appendValue('-');
+            } else if (key === '*') {
+                appendValue('*');
+            } else if (key === '/') {
+                appendValue('/');
+            } else if (key === 'Enter' || key === '=') {
+                e.preventDefault();
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                e.preventDefault();
+                deleteLast();
+            }
+        });
+
+        // Prevenir zoom em dispositivos móveis com double-tap
+        document.addEventListener('touchstart', (e) => {
+            if (e.target.tagName === 'BUTTON' && e.touches.length > 1) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // Inicializar relógio
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
